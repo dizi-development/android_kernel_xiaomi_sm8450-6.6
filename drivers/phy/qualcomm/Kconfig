@@ -178,6 +178,14 @@ config PHY_QCOM_UFS_V4_SUN
 	  This is required to enable UFS on Sun chipset.
 	  To compile this driver as a module, choose M here.
 
+config PHY_QCOM_UFS_V4_PARROT
+	tristate "Qualcomm Technologies, Inc. UFS V4 PARROT"
+	depends on PHY_QCOM_UFS
+	help
+	  Support for UFS phy present on QCOM Parrot chipsets is essential
+	  for enabling UFS on Parrot chipsets.
+	  To compile this driver as a module, choose M here.
+
 config PHY_QCOM_UFS_V4_WAIPIO
 	tristate "Qualcomm Technologies, Inc. UFS V4 WAIPIO"
 	depends on PHY_QCOM_UFS
