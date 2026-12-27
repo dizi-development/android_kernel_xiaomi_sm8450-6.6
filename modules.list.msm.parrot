@@ -80,6 +80,7 @@ cpu_phys_log_map.ko
 gunyah_platform_hooks.ko
 gunyah_hypercall.ko
 gunyah-msgq.ko
+tmecom-intf.ko
 qcom_ice.ko
 qcom_llcc_pmu.ko
 gunyah_loader.ko
