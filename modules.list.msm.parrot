@@ -92,3 +92,10 @@ nvmem_qfprom.ko
 cqhci-crypto-qti.ko
 dcc_v2.ko
 memory_dump_v2.ko
+ofpart.ko
+chipreg.ko
+mtd.ko
+mtd_blkdevs.ko
+block2mtd.ko
+mtdblock.ko
+mtdoops.ko
