@@ -66,6 +66,7 @@ def define_parrot():
         "drivers/iio/adc/qti-glink-adc.ko",
         "drivers/input/misc/pm8941-pwrkey.ko",
         "drivers/input/misc/qpnp-power-on.ko",
+        "drivers/input/misc/xiaomi_hall.ko",
         "drivers/input/touchscreen/nt36532_spi/nt36532_spi.ko",
         "drivers/input/touchscreen/xiaomi/xiaomi_touch.ko",
         "drivers/interconnect/qcom/icc-bcm-voter.ko",
