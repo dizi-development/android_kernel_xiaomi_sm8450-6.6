@@ -1047,8 +1047,12 @@ static void nvt_ts_wakeup_gesture_report(uint8_t gesture_id, uint8_t *data)
 
 	NVT_LOG("gesture_id = %d\n", gesture_id);
 
-	if (gesture_id == GESTURE_DOUBLE_CLICK && ts->is_gesture_mode)
-		notify_oneshot_sensor(ONESHOT_SENSOR_DOUBLE_TAP, 1);
+	if (gesture_id == GESTURE_DOUBLE_CLICK && ts->is_gesture_mode) {
+		input_report_key(ts->input_dev, KEY_WAKEUP, 1);
+		input_sync(ts->input_dev);
+		input_report_key(ts->input_dev, KEY_WAKEUP, 0);
+		input_sync(ts->input_dev);
+	}
 }
 
 /*******************************************************
@@ -2094,6 +2098,8 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	input_set_abs_params(ts->input_dev, ABS_MT_POSITION_X, 0, TOUCH_MAX_WIDTH - 1, 0, 0);
 	input_set_abs_params(ts->input_dev, ABS_MT_POSITION_Y, 0, TOUCH_MAX_HEIGHT - 1, 0, 0);
 	// no need to set ABS_MT_TRACKING_ID, input_mt_init_slots() already set it
+
+	input_set_capability(ts->input_dev, EV_KEY, KEY_WAKEUP);
 
 	sprintf(ts->phys, "input/ts");
 	ts->input_dev->name = NVT_TS_NAME;
