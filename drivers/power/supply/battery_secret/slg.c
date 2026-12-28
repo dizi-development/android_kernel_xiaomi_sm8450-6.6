@@ -231,7 +231,7 @@ void *hex2asc(unsigned char *dest, unsigned char *src, unsigned int len)
 	return ((unsigned char *) dest);
 }
 
-void printf_hex(unsigned char *output, int output_len)
+noinline_for_stack void printf_hex(unsigned char *output, int output_len)
 {
 	char buffer[1024];
 
