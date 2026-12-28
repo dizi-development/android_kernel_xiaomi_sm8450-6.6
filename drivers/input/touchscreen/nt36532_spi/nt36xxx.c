@@ -2459,6 +2459,13 @@ static int32_t nvt_ts_suspend(struct device *dev)
 	bTouchIsAwake = 0;
 
 	if (ts->is_gesture_mode) {
+		msleep(35);
+		//---write command to stop looking for a pen---
+		buf[0] = EVENT_MAP_HOST_CMD;
+		buf[1] = 0x7B;
+		buf[2] = 0;
+		CTP_SPI_WRITE(ts->client, buf, 3);
+		msleep(20);
 		//---write command to enter "wakeup gesture mode"---
 		buf[0] = EVENT_MAP_HOST_CMD;
 		buf[1] = 0x13;
