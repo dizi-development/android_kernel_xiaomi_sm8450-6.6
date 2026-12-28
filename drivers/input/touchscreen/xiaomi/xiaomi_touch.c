@@ -12,6 +12,7 @@
 
 #include <linux/fs.h>
 #include <linux/device.h>
+#include <linux/input/xiaomi_touch_gesture.h>
 #include <linux/miscdevice.h>
 #include <linux/module.h>
 #include <linux/of.h>
@@ -151,6 +152,23 @@ int notify_oneshot_sensor(enum oneshot_sensor_type sensor_type, int value)
 	return 0;
 }
 EXPORT_SYMBOL_GPL(notify_oneshot_sensor);
+
+bool xiaomi_touch_doubletap_enabled(void)
+{
+	struct xiaomi_touch_interface *interface;
+	int i;
+
+	for (i = 0; i < TOUCH_ID_NUM; i++) {
+		interface = interfaces[i];
+		if (interface && interface->get_mode_value &&
+		    interface->get_mode_value(interface->private,
+					      TOUCH_MODE_DOUBLETAP_GESTURE) > 0)
+			return true;
+	}
+
+	return false;
+}
+EXPORT_SYMBOL_GPL(xiaomi_touch_doubletap_enabled);
 
 /**
  * oneshot_sensor_update_driver: - Enable/disable the touchscreen drivers gestures
