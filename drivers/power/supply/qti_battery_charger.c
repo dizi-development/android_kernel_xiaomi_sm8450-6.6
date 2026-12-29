@@ -1707,6 +1707,113 @@ static const struct power_supply_desc batt_psy_desc_waipio = {
 	.property_is_writeable	= battery_psy_prop_is_writeable,
 };
 
+static enum power_supply_property battery_props_dizi[] = {
+	POWER_SUPPLY_PROP_STATUS,
+	POWER_SUPPLY_PROP_HEALTH,
+	POWER_SUPPLY_PROP_PRESENT,
+	POWER_SUPPLY_PROP_CHARGE_TYPE,
+	POWER_SUPPLY_PROP_CAPACITY,
+	POWER_SUPPLY_PROP_VOLTAGE_OCV,
+	POWER_SUPPLY_PROP_VOLTAGE_NOW,
+	POWER_SUPPLY_PROP_VOLTAGE_MAX,
+	POWER_SUPPLY_PROP_CURRENT_NOW,
+	POWER_SUPPLY_PROP_CHARGE_CONTROL_LIMIT,
+	POWER_SUPPLY_PROP_CHARGE_CONTROL_LIMIT_MAX,
+	POWER_SUPPLY_PROP_TEMP,
+	POWER_SUPPLY_PROP_TECHNOLOGY,
+	POWER_SUPPLY_PROP_CHARGE_COUNTER,
+	POWER_SUPPLY_PROP_CYCLE_COUNT,
+	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
+	POWER_SUPPLY_PROP_CHARGE_FULL,
+	POWER_SUPPLY_PROP_MODEL_NAME,
+	POWER_SUPPLY_PROP_TIME_TO_FULL_AVG,
+	POWER_SUPPLY_PROP_TIME_TO_FULL_NOW,
+	POWER_SUPPLY_PROP_TIME_TO_EMPTY_AVG,
+	POWER_SUPPLY_PROP_POWER_NOW,
+	POWER_SUPPLY_PROP_POWER_AVG,
+};
+
+static const struct power_supply_desc batt_psy_desc_dizi = {
+	.name			= "battery",
+	.type			= POWER_SUPPLY_TYPE_BATTERY,
+	.properties		= battery_props_dizi,
+	.num_properties		= ARRAY_SIZE(battery_props_dizi),
+	.get_property		= battery_psy_get_prop,
+	.set_property		= battery_psy_set_prop,
+	.property_is_writeable	= battery_psy_prop_is_writeable,
+};
+
+/* Property IDs of the older charger firmware on dizi */
+#define PROP_ID(id)	((id) + 1)
+
+static const u8 batt_prop_ids_dizi[BATT_PROP_MAX] = {
+	[BATT_STATUS]				= PROP_ID(0),
+	[BATT_HEALTH]				= PROP_ID(1),
+	[BATT_PRESENT]				= PROP_ID(2),
+	[BATT_CHG_TYPE]				= PROP_ID(3),
+	[BATT_CAPACITY]				= PROP_ID(4),
+	[BATT_SOH]				= PROP_ID(5),
+	[BATT_VOLT_OCV]				= PROP_ID(6),
+	[BATT_VOLT_NOW]				= PROP_ID(7),
+	[BATT_VOLT_MAX]				= PROP_ID(8),
+	[BATT_CURR_NOW]				= PROP_ID(9),
+	[BATT_CHG_CTRL_LIM]			= PROP_ID(10),
+	[BATT_CHG_CTRL_LIM_MAX]			= PROP_ID(11),
+	[BATT_TEMP]				= PROP_ID(12),
+	[BATT_TECHNOLOGY]			= PROP_ID(13),
+	[BATT_CHG_COUNTER]			= PROP_ID(14),
+	[BATT_CYCLE_COUNT]			= PROP_ID(15),
+	[BATT_CHG_FULL_DESIGN]			= PROP_ID(16),
+	[BATT_CHG_FULL]				= PROP_ID(17),
+	[BATT_MODEL_NAME]			= PROP_ID(18),
+	[BATT_TTF_AVG]				= PROP_ID(19),
+	[BATT_TTE_AVG]				= PROP_ID(20),
+	[BATT_RESISTANCE]			= PROP_ID(21),
+	[BATT_POWER_NOW]			= PROP_ID(22),
+	[BATT_POWER_AVG]			= PROP_ID(23),
+};
+
+static const u8 xm_prop_ids_dizi[XM_PROP_MAX] = {
+	[XM_PROP_CC_ORIENTATION]		= PROP_ID(0),
+	[XM_PROP_TYPEC_MODE]			= PROP_ID(1),
+	[XM_PROP_REAL_TYPE]			= PROP_ID(2),
+	[XM_PROP_AUTHENTIC]			= PROP_ID(4),
+	[XM_PROP_INPUT_SUSPEND]			= PROP_ID(5),
+	[XM_PROP_FASTCHGMODE]			= PROP_ID(6),
+	[XM_PROP_VERIFY_PROCESS]		= PROP_ID(7),
+	[XM_PROP_VDM_CMD_CHARGER_VERSION]	= PROP_ID(8),
+	[XM_PROP_VDM_CMD_CHARGER_VOLTAGE]	= PROP_ID(9),
+	[XM_PROP_VDM_CMD_CHARGER_TEMP]		= PROP_ID(10),
+	[XM_PROP_VDM_CMD_SESSION_SEED]		= PROP_ID(11),
+	[XM_PROP_VDM_CMD_AUTHENTICATION]	= PROP_ID(12),
+	[XM_PROP_VDM_CMD_VERIFIED]		= PROP_ID(13),
+	[XM_PROP_VDM_CMD_REMOVE_COMPENSATION]	= PROP_ID(14),
+	[XM_PROP_VDM_CMD_REVERSE_AUTHEN]	= PROP_ID(15),
+	[XM_PROP_CURRENT_STATE]			= PROP_ID(16),
+	[XM_PROP_ADAPTER_ID]			= PROP_ID(17),
+	[XM_PROP_ADAPTER_SVID]			= PROP_ID(18),
+	[XM_PROP_PD_VERIFED]			= PROP_ID(19),
+	[XM_PROP_PDO2]				= PROP_ID(20),
+	[XM_PROP_UVDM_STATE]			= PROP_ID(21),
+	[XM_PROP_SHUTDOWN_DELAY]		= PROP_ID(22),
+	[XM_PROP_SHIPMODE_COUNT_RESET]		= PROP_ID(23),
+	[XM_PROP_APDO_MAX]			= PROP_ID(25),
+	[XM_PROP_SOC_DECIMAL]			= PROP_ID(27),
+	[XM_PROP_SOC_DECIMAL_RATE]		= PROP_ID(28),
+	[XM_PROP_FAKE_CYCLE]			= PROP_ID(29),
+	[XM_PROP_FAKE_TEMP]			= PROP_ID(30),
+	[XM_PROP_MTBF_CURRENT]			= PROP_ID(31),
+	[XM_PROP_FG_RAW_SOC]			= PROP_ID(32),
+	[XM_PROP_CONNECTOR_TEMP]		= PROP_ID(33),
+	[XM_PROP_SMART_BATT]			= PROP_ID(34),
+	[XM_PROP_NIGHT_CHARGING]		= PROP_ID(35),
+#ifndef CONFIG_MI_CHARGER_M81
+	[XM_PROP_SMART_CHG]			= PROP_ID(36),
+	[XM_PROP_BLANK_STATUS]			= PROP_ID(38),
+	[XM_PROP_SCREEN_CCTOG]			= PROP_ID(39),
+#endif /* !CONFIG_MI_CHARGER_M81 */
+};
+
 static const struct battery_chg_match_data battery_chg_match_data_default = {
 	.batt_psy_desc		= &batt_psy_desc,
 	.wls_psy_desc		= &wls_psy_desc,
@@ -1719,6 +1826,17 @@ static const struct battery_chg_match_data battery_chg_match_data_waipio = {
 	.keep_notify_on_blank	= true,
 	/* The Xiaomi ADSP firmware asserts on the charge control and later properties */
 	.batt_prop_count	= BATT_CHG_CTRL_EN,
+};
+
+static const struct battery_chg_match_data battery_chg_match_data_dizi = {
+	.batt_psy_desc		= &batt_psy_desc_dizi,
+	.wls_psy_desc		= &wls_psy_desc_waipio,
+	.keep_notify_on_blank	= true,
+	.batt_prop_count	= BATT_CHG_CTRL_EN,
+	.batt_prop_ids		= batt_prop_ids_dizi,
+	.xm_prop_ids		= xm_prop_ids_dizi,
+	.charge_counter_in_uah	= true,
+	.charge_limit_in_ua	= true,
 };
 
 #if defined(CONFIG_BQ_FUEL_GAUGE)
@@ -3392,6 +3510,10 @@ static const struct of_device_id battery_chg_match_table[] = {
 	{
 		.compatible = "qcom,waipio-battery-charger",
 		.data = &battery_chg_match_data_waipio,
+	},
+	{
+		.compatible = "xiaomi,dizi-battery-charger",
+		.data = &battery_chg_match_data_dizi,
 	},
 	{},
 };
