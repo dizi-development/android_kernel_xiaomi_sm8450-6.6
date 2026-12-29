@@ -585,6 +585,8 @@ struct battery_chg_match_data {
 	/* Firmware property IDs plus one, 0 if the firmware lacks the property */
 	const u8			*batt_prop_ids;
 	const u8			*xm_prop_ids;
+	bool				charge_counter_in_uah;
+	bool				charge_limit_in_ua;
 };
 
 struct battery_chg_dev {

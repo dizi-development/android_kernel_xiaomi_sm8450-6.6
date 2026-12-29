@@ -1432,39 +1432,14 @@ static int __battery_psy_set_charge_current(struct battery_chg_dev *bcdev,
 	return rc;
 }
 
-static int battery_psy_set_charge_current(struct battery_chg_dev *bcdev,
-					int val)
+static int battery_psy_set_thermal_fcc(struct battery_chg_dev *bcdev, int val)
 {
 	int rc;
-//	u32 fcc_ua, prev_fcc_ua;
-	struct psy_state *pst = NULL;
+	u32 fcc_ua, prev_fcc_ua;
 
-	pst = &bcdev->psy_list[PSY_TYPE_XM];
-
-	pr_info("set thermal-level: %d num_thermal_levels: %d \n", val, bcdev->num_thermal_levels);
-
-	if (!bcdev->num_thermal_levels)
-		return 0;
-
-	if (bcdev->num_thermal_levels < 0) {
-		pr_err("Incorrect num_thermal_levels\n");
-		return -EINVAL;
-	}
-
-	if (val < 0 || val >= bcdev->num_thermal_levels)
+	if (val < 0 || val > bcdev->num_thermal_levels)
 		return -EINVAL;
 
-	rc = write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
-				BATT_CHG_CTRL_LIM, val);
-	if (rc < 0)
-		pr_err("Failed to set ccl:%d, rc=%d\n", val, rc);
-
-	bcdev->curr_thermal_level = val;
-
-	pr_err("chg_type=%s tl:=%d  ffc:=%d, pd_verifed:=%d\n",get_usb_type_name(pst->prop[XM_PROP_REAL_TYPE]),
-			bcdev->curr_thermal_level, pst->prop[XM_PROP_FASTCHGMODE], pst->prop[XM_PROP_PD_VERIFED]);
-
-#if 0
 	if (bcdev->thermal_fcc_step == 0)
 		fcc_ua = bcdev->thermal_levels[val];
 	else
@@ -1479,7 +1454,43 @@ static int battery_psy_set_charge_current(struct battery_chg_dev *bcdev,
 		bcdev->curr_thermal_level = val;
 	else
 		bcdev->thermal_fcc_ua = prev_fcc_ua;
-#endif
+
+	return rc;
+}
+
+static int battery_psy_set_charge_current(struct battery_chg_dev *bcdev,
+					int val)
+{
+	int rc;
+	struct psy_state *pst = NULL;
+
+	pst = &bcdev->psy_list[PSY_TYPE_XM];
+
+	pr_info("set thermal-level: %d num_thermal_levels: %d \n", val, bcdev->num_thermal_levels);
+
+	if (!bcdev->num_thermal_levels)
+		return 0;
+
+	if (bcdev->num_thermal_levels < 0) {
+		pr_err("Incorrect num_thermal_levels\n");
+		return -EINVAL;
+	}
+
+	if (bcdev->match_data->charge_limit_in_ua)
+		return battery_psy_set_thermal_fcc(bcdev, val);
+
+	if (val < 0 || val >= bcdev->num_thermal_levels)
+		return -EINVAL;
+
+	rc = write_property_id(bcdev, &bcdev->psy_list[PSY_TYPE_BATTERY],
+				BATT_CHG_CTRL_LIM, val);
+	if (rc < 0)
+		pr_err("Failed to set ccl:%d, rc=%d\n", val, rc);
+
+	bcdev->curr_thermal_level = val;
+
+	pr_err("chg_type=%s tl:=%d  ffc:=%d, pd_verifed:=%d\n",get_usb_type_name(pst->prop[XM_PROP_REAL_TYPE]),
+			bcdev->curr_thermal_level, pst->prop[XM_PROP_FASTCHGMODE], pst->prop[XM_PROP_PD_VERIFED]);
 
 	return rc;
 }
@@ -1537,7 +1548,9 @@ static int battery_psy_get_prop(struct power_supply *psy,
 			pval->intval = POWER_SUPPLY_STATUS_DISCHARGING;
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_COUNTER:
-		pval->intval = pst->prop[prop_id] * 1000;
+		pval->intval = pst->prop[prop_id];
+		if (!bcdev->match_data->charge_counter_in_uah)
+			pval->intval *= 1000;
 		break;
 	case POWER_SUPPLY_PROP_TIME_TO_FULL_AVG:
 		pval->intval = (pst->prop[prop_id] * 60) > 65535 ?
@@ -2711,7 +2724,10 @@ static int battery_chg_parse_dt(struct battery_chg_dev *bcdev)
 		}
 	}
 
-	bcdev->num_thermal_levels = MAX_THERMAL_LEVEL;
+	if (bcdev->match_data->charge_limit_in_ua)
+		bcdev->num_thermal_levels = len;
+	else
+		bcdev->num_thermal_levels = MAX_THERMAL_LEVEL;
 	bcdev->thermal_fcc_ua = pst->prop[BATT_CHG_CTRL_LIM_MAX];
 
 	bcdev->support_2s_charging  = of_property_read_bool(node, "mi,support-2s-charging");
