@@ -582,6 +582,9 @@ struct battery_chg_match_data {
 	const struct power_supply_desc	*wls_psy_desc;
 	bool				keep_notify_on_blank;
 	u32				batt_prop_count;
+	/* Firmware property IDs plus one, 0 if the firmware lacks the property */
+	const u8			*batt_prop_ids;
+	const u8			*xm_prop_ids;
 };
 
 struct battery_chg_dev {

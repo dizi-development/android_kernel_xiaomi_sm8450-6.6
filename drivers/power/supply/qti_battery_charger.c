@@ -179,10 +179,84 @@ static int battery_chg_fw_write(struct battery_chg_dev *bcdev, void *data,
 	return rc;
 }
 
+static const u8 *battery_chg_get_prop_ids(struct battery_chg_dev *bcdev,
+					u32 opcode, u32 *count)
+{
+	switch (opcode) {
+	case BC_BATTERY_STATUS_GET:
+	case BC_BATTERY_STATUS_SET:
+		*count = BATT_PROP_MAX;
+		return bcdev->match_data->batt_prop_ids;
+	case BC_XM_STATUS_GET:
+	case BC_XM_STATUS_SET:
+		*count = XM_PROP_MAX;
+		return bcdev->match_data->xm_prop_ids;
+	default:
+		return NULL;
+	}
+}
+
+/* Replace the property ID of a request with the one the firmware uses */
+static int battery_chg_map_request(struct battery_chg_dev *bcdev, void *data,
+				int len)
+{
+	struct battery_charger_req_msg *req_msg = data;
+	struct battery_charger_resp_msg *xm_msg = data;
+	const u8 *ids;
+	u32 *prop_id, count;
+
+	/* Firmware with an own property list has no charge control */
+	if (bcdev->match_data->batt_prop_ids &&
+	    req_msg->hdr.opcode == BC_CHG_CTRL_LIMIT_EN)
+		return -EOPNOTSUPP;
+
+	ids = battery_chg_get_prop_ids(bcdev, req_msg->hdr.opcode, &count);
+	if (!ids)
+		return 0;
+
+	/* Only the common request has a battery ID before the property ID */
+	if (len == sizeof(*req_msg))
+		prop_id = &req_msg->property_id;
+	else
+		prop_id = &xm_msg->property_id;
+
+	if (*prop_id >= count || !ids[*prop_id])
+		return -EOPNOTSUPP;
+
+	*prop_id = ids[*prop_id] - 1;
+
+	return 0;
+}
+
+/* Replace the property ID of a response with the one the driver uses */
+static void battery_chg_map_response(struct battery_chg_dev *bcdev,
+				struct battery_charger_resp_msg *resp_msg)
+{
+	const u8 *ids;
+	u32 i, count;
+
+	ids = battery_chg_get_prop_ids(bcdev, resp_msg->hdr.opcode, &count);
+	if (!ids)
+		return;
+
+	for (i = 0; i < count; i++) {
+		if (ids[i] && ids[i] - 1 == resp_msg->property_id) {
+			resp_msg->property_id = i;
+			return;
+		}
+	}
+
+	resp_msg->property_id = count;
+}
+
 int battery_chg_write(struct battery_chg_dev *bcdev, void *data,
 				int len)
 {
 	int rc;
+
+	rc = battery_chg_map_request(bcdev, data, len);
+	if (rc < 0)
+		return rc;
 
 	/*
 	 * When the subsystem goes down, it's better to return the last
@@ -512,8 +586,11 @@ static void handle_message(struct battery_chg_dev *bcdev, void *data,
 		}
 
 		/* Other response should be of same type as they've u32 value */
-		if (validate_message(bcdev, resp_msg, len) &&
-		    resp_msg->property_id < pst->prop_count) {
+		if (!validate_message(bcdev, resp_msg, len))
+			break;
+
+		battery_chg_map_response(bcdev, resp_msg);
+		if (resp_msg->property_id < pst->prop_count) {
 			pst->prop[resp_msg->property_id] = resp_msg->value;
 			ack_set = true;
 		}
@@ -570,7 +647,11 @@ static void handle_message(struct battery_chg_dev *bcdev, void *data,
 			}
 			break;
 		}
-		if (validate_message(bcdev, resp_msg, len) && resp_msg->property_id < pst->prop_count) {
+		if (!validate_message(bcdev, resp_msg, len))
+			break;
+
+		battery_chg_map_response(bcdev, resp_msg);
+		if (resp_msg->property_id < pst->prop_count) {
 			pst->prop[resp_msg->property_id] = resp_msg->value;
 			ack_set = true;
 		}
