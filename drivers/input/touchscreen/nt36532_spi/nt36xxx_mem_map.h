@@ -2,7 +2,7 @@
  * Copyright (C) 2010 - 2022 Novatek, Inc.
  *
  * $Revision: 126068 $
- * $Date: 2023-09-20 17:57:36 +0800 $
+ * $Date: 2023-09-20 17:57:36 +0800 (週三, 20 九月 2023) $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

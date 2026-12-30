@@ -2,7 +2,7 @@
  * Copyright (C) 2010 - 2022 Novatek, Inc.
  *
  * $Revision: 110851 $
- * $Date: 2022-12-27 17:56:41 +0800 $
+ * $Date: 2022-12-27 17:56:41 +0800 (週二, 27 十二月 2022) $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,6 +20,8 @@
 #include <linux/gpio.h>
 
 #include "nt36xxx.h"
+
+#if BOOT_UPDATE_FIRMWARE
 
 static ktime_t start, end;
 const struct firmware *fw_entry = NULL;
@@ -782,7 +784,15 @@ static int32_t nvt_download_firmware(void)
 		 * Send eng reset cmd before download FW
 		 * Keep TP_RESX low when send eng reset cmd
 		 */
+#if NVT_TOUCH_SUPPORT_HW_RST
+		gpio_set_value(ts->reset_gpio, 0);
+		mdelay(1);	//wait 1ms
+#endif
 		nvt_eng_reset();
+#if NVT_TOUCH_SUPPORT_HW_RST
+		gpio_set_value(ts->reset_gpio, 1);
+		mdelay(10);	//wait tRT2BRST after TP_RST
+#endif
 		nvt_bootloader_reset();
 
 		/* clear fw reset status */
@@ -896,3 +906,4 @@ void Boot_Update_Firmware(struct work_struct *work)
 	nvt_update_firmware(nvt_tp_fw_name);
 	mutex_unlock(&ts->lock);
 }
+#endif /* BOOT_UPDATE_FIRMWARE */
