@@ -12,6 +12,7 @@ gcc-parrot.ko
 dispcc-parrot.ko
 gcc-sm4450.ko
 dispcc-sm4450.ko
+qcom-cpufreq-hw.ko
 sched-walt.ko
 sched-walt-debug.ko
 qcom_wdt_core.ko
