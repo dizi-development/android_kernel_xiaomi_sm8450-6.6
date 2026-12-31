@@ -384,12 +384,13 @@ static const struct qcom_pdm_domain_data *msm8998_domains[] = {
 	NULL,
 };
 
-static const struct qcom_pdm_domain_data *parrotp_domains[] = {
+static const struct qcom_pdm_domain_data *parrot_domains[] = {
 	&adsp_audio_pd,
 	&adsp_charger_pd,
 	&adsp_root_pd,
 	&adsp_sensor_pd,
 	&cdsp_root_pd,
+	&mpss_root_pd_gps,
 	NULL,
 };
 
@@ -547,7 +548,8 @@ static const struct of_device_id qcom_pdm_domains[] __maybe_unused = {
 	{ .compatible = "qcom,msm8974", .data = NULL, },
 	{ .compatible = "qcom,msm8996", .data = msm8996_domains, },
 	{ .compatible = "qcom,msm8998", .data = msm8998_domains, },
-	{ .compatible = "qcom,parrotp", .data = parrotp_domains, },
+	{ .compatible = "qcom,parrot", .data = parrot_domains, },
+	{ .compatible = "qcom,parrotp", .data = parrot_domains, },
 	{ .compatible = "qcom,qcm2290", .data = qcm2290_domains, },
 	{ .compatible = "qcom,qcs404", .data = qcs404_domains, },
 	{ .compatible = "qcom,sc7180", .data = sc7180_domains, },
