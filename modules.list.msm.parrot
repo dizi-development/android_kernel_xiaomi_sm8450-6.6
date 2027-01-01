@@ -48,6 +48,7 @@ qcom_dma_heaps.ko
 qcom_hwspinlock.ko
 qcom_iommu_util.ko
 qcom_rpmh.ko
+qcom-rng.ko
 qcom-scm.ko
 qrtr.ko
 secure_buffer.ko

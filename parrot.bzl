@@ -30,6 +30,7 @@ def define_parrot():
         "drivers/clk/qcom/videocc-parrot.ko",
         "drivers/cpufreq/qcom-cpufreq-hw.ko",
         "drivers/cpuidle/governors/qcom_lpm.ko",
+        "drivers/crypto/qcom-rng.ko",
         "drivers/devfreq/governor_gpubw_mon.ko",
         "drivers/devfreq/governor_msm_adreno_tz.ko",
         "drivers/dma-buf/heaps/qcom_dma_heaps.ko",
